@@ -79,3 +79,40 @@ def test_pesos_de_atencao_bert():
     # Antes: IndexError (sdpa não devolve atenções no transformers >= 5)
     attn, tokens = _load().TransformerModel().get_attention_weights("This is an example sentence.")
     assert attn.shape == (len(tokens), len(tokens))
+
+
+def test_validation_loss_counts_examples_not_batches():
+    class DifferentBatchLoss(_TinyClassifier):
+        def forward(self, input_ids, attention_mask, labels=None):
+            out = super().forward(input_ids, attention_mask, labels)
+            out["loss"] = out["loss"] * 0 + (1.0 if labels.shape[0] == 2 else 4.0)
+            return out
+
+    mod = _load()
+    loader = DataLoader(_ToyData(3), batch_size=2)
+    _, history = mod.train_model(DifferentBatchLoss(), loader, loader, num_epochs=1, device="cpu")
+    assert history["val_loss"] == pytest.approx([2.0])
+    assert history["train_loss"] == pytest.approx([2.0])
+
+
+def test_train_model_rejects_empty_validation_before_training():
+    mod = _load()
+    examples = DataLoader(_ToyData(4), batch_size=2)
+    empty = DataLoader(_ToyData(0), batch_size=2)
+    with pytest.raises(ValueError, match="pelo menos um lote"):
+        mod.train_model(_TinyClassifier(), examples, empty, num_epochs=1, device="cpu")
+
+
+def test_freezing_backbone_keeps_classifier_trainable():
+    class FakeTransformer(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.base_model = nn.Linear(5, 5)
+            self.classifier = nn.Linear(5, 2)
+
+    mod = _load()
+    with patch.object(mod.AutoModelForSequenceClassification, "from_pretrained", return_value=FakeTransformer()), \
+         patch.object(mod.AutoTokenizer, "from_pretrained", return_value=object()):
+        model = mod.TransformerModel(fine_tune=False)
+    assert all(not p.requires_grad for p in model.transformer.base_model.parameters())
+    assert all(p.requires_grad for p in model.transformer.classifier.parameters())

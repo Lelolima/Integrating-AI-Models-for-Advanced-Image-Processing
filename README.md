@@ -5,6 +5,20 @@
 > e visualizações de métricas e de pesos de atenção. Não há dataset, DataLoaders, modelos treinados nem
 > resultados de performance no repositório.
 
+## Demonstração offline sem instalar dependências
+
+![Fluxo do baseline: texto fictício, treino local e classe ou abstenção](docs/fluxo-offline.svg)
+
+O SVG ilustra a execução. Com Python 3.10+, rode no terminal:
+
+```sh
+python demo_offline.py
+python demo_offline.py --text "erro chamado"
+python -m unittest discover -s tests -p 'test_demo_offline.py'
+```
+
+A demo treina uma baseline Naive Bayes sobre seis frases inventadas e mede os resultados sobre quatro frases separadas. Entradas sem termos conhecidos ou com empate retornam `dados_insuficientes`. Use apenas textos fictícios. Esta demonstração não executa BERT nem processa imagens; sua métrica não mede qualidade em dados reais. O pipeline Transformer a seguir continua sendo uma integração separada que requer dependências e DataLoaders do usuário.
+
 ## Conteúdo
 
 | Arquivo | O que é |
@@ -45,6 +59,8 @@ O treino usa GPU se houver (`cuda`); se não houver, usa CPU.
 Não há variáveis de ambiente nem segredos.
 
 ## Testes e lint
+
+As perdas de treino/validação consideram a quantidade de exemplos por lote, assumindo que o modelo retorna perda média por lote.
 
 ```bash
 ruff check .

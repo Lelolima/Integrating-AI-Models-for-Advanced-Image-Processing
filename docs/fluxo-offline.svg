@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 310" role="img" aria-labelledby="title desc">
+<title id="title">Da frase fictícia à classe ou abstenção</title>
+<desc id="desc">Execute python demo_offline.py para interagir. Isto não processa imagens.</desc>
+<style>
+text{font-family:system-ui,sans-serif;fill:#f8fafc}.soft{fill:#c9e8ee}.tag{fill:#8af3df;letter-spacing:2px}
+.progress{animation:flow 5s ease-in-out infinite}@keyframes flow{0%,20%{transform:translateX(0)}45%,55%{transform:translateX(309px)}80%,100%{transform:translateX(618px)}}
+@media(prefers-reduced-motion:reduce){.progress{animation:none}}
+</style>
+<rect width="1000" height="310" rx="24" fill="#102d44"/>
+<text x="42" y="47" class="tag" font-size="16">BASELINE DE TEXTO · SEM DOWNLOAD DE MODELOS</text>
+<text x="42" y="84" font-size="29" font-weight="700">Da frase fictícia à classe ou abstenção</text>
+<rect x="42" y="115" width="295" height="130" rx="16" fill="#235064"/>
+<text x="58" y="153" font-size="21" font-weight="700">01 · Entrada</text>
+<text x="58" y="185" class="soft" font-size="16">Frase de teste local</text>
+<rect x="351" y="115" width="295" height="130" rx="16" fill="#235064"/>
+<text x="367" y="153" font-size="21" font-weight="700">02 · Baseline</text>
+<text x="367" y="185" class="soft" font-size="16">Treino Naive Bayes</text>
+<rect x="660" y="115" width="295" height="130" rx="16" fill="#235064"/>
+<text x="676" y="153" font-size="21" font-weight="700">03 · Saída</text>
+<text x="676" y="185" class="soft" font-size="16">Classe ou dados insuficientes</text>
+<path d="M60 219H940" stroke="#52798a" stroke-width="4" stroke-linecap="round"/>
+<rect x="60" y="215" width="255" height="8" rx="4" fill="#8af3df" class="progress"/>
+<text x="42" y="275" class="soft" font-size="17">Execute python demo_offline.py para interagir. Isto não processa imagens.</text>
+</svg>

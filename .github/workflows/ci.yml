@@ -18,6 +18,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Demo offline sem dependências
+        run: python -m unittest discover -s tests -p 'test_demo_offline.py'
       - name: Instalar dependências (PyTorch CPU)
         run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-dev.txt
       - name: Lint (ruff)

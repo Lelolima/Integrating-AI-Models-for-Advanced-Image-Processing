@@ -98,7 +98,7 @@ class TransformerModel(nn.Module):
         
         # Freeze transformer parameters if not fine-tuning
         if not fine_tune:
-            for param in self.transformer.parameters():
+            for param in self.transformer.base_model.parameters():
                 param.requires_grad = False
         
     def forward(
@@ -168,8 +168,12 @@ def train_model(
     learning_rate: float = 2e-5,
     device: str = 'cuda' if torch.cuda.is_available() else 'cpu'
 ):
+    if num_epochs < 1:
+        raise ValueError("num_epochs deve ser positivo.")
+    if len(train_loader) == 0 or len(val_loader) == 0:
+        raise ValueError("Treino e validação exigem pelo menos um lote cada.")
     model = model.to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+    optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=learning_rate)
     
     history = {
         'train_loss': [], 'val_loss': [],
@@ -197,7 +201,7 @@ def train_model(
             loss.backward()
             optimizer.step()
             
-            train_loss += loss.item()
+            train_loss += loss.item() * labels.shape[0]
             preds = torch.argmax(outputs['logits'], dim=1)
             train_preds.extend(preds.cpu().numpy())
             train_labels.extend(labels.cpu().numpy())
@@ -215,24 +219,27 @@ def train_model(
                 labels = batch['labels'].to(device)
                 
                 outputs = model(input_ids, attention_mask, labels)
-                val_loss += outputs['loss'].item()
+                val_loss += outputs['loss'].item() * labels.shape[0]
                 preds = torch.argmax(outputs['logits'], dim=1)
                 val_preds.extend(preds.cpu().numpy())
                 val_labels.extend(labels.cpu().numpy())
         
+        if not train_labels or not val_labels:
+            raise ValueError("Treino e validação exigem exemplos para calcular as métricas.")
+
         # Calculate metrics
         train_acc = np.mean(np.array(train_preds) == np.array(train_labels))
         val_acc = np.mean(np.array(val_preds) == np.array(val_labels))
         
-        train_precision = precision_score(train_labels, train_preds, average='weighted')
-        val_precision = precision_score(val_labels, val_preds, average='weighted')
+        train_precision = precision_score(train_labels, train_preds, average='weighted', zero_division=0)
+        val_precision = precision_score(val_labels, val_preds, average='weighted', zero_division=0)
         
-        train_recall = recall_score(train_labels, train_preds, average='weighted')
-        val_recall = recall_score(val_labels, val_preds, average='weighted')
+        train_recall = recall_score(train_labels, train_preds, average='weighted', zero_division=0)
+        val_recall = recall_score(val_labels, val_preds, average='weighted', zero_division=0)
         
         # Update history
-        history['train_loss'].append(train_loss / len(train_loader))
-        history['val_loss'].append(val_loss / len(val_loader))
+        history['train_loss'].append(train_loss / len(train_labels))
+        history['val_loss'].append(val_loss / len(val_labels))
         history['train_acc'].append(train_acc)
         history['val_acc'].append(val_acc)
         history['train_precision'].append(train_precision)
@@ -241,7 +248,7 @@ def train_model(
         history['val_recall'].append(val_recall)
         
         print(f'\nEpoch {epoch+1}/{num_epochs}:')
-        print(f'Train Loss: {train_loss/len(train_loader):.4f}, Val Loss: {val_loss/len(val_loader):.4f}')
+        print(f'Train Loss: {train_loss/len(train_labels):.4f}, Val Loss: {val_loss/len(val_labels):.4f}')
         print(f'Train Acc: {train_acc:.4f}, Val Acc: {val_acc:.4f}')
     
     return model, history
